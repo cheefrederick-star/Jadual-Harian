@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jadual Harian</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B7A75"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jadual"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F2F5F9;--surface:#fff;--ink:#16233B;--muted:#5B6B85;--line:#D8DFEA;--accent:#0B7A75;--on-accent:#fff;--chip-l:90%;--chip-s:65%;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101826;--surface:#182234;--ink:#E8EEF8;--muted:#98A8C2;--line:#2A3750;--accent:#3CC2B8;--on-accent:#0A1A19;--chip-l:24%;--chip-s:35%}}
+:root[data-theme="dark"]{--bg:#101826;--surface:#182234;--ink:#E8EEF8;--muted:#98A8C2;--line:#2A3750;--accent:#3CC2B8;--on-accent:#0A1A19;--chip-l:24%;--chip-s:35%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Lexend,system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:1.6rem;margin:0 0 4px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 20px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);flex:none}
+.lang button{border:0;background:none;color:var(--ink);font:inherit;font-size:.85rem;font-weight:500;padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+nav{display:flex;gap:8px;margin-bottom:20px}
+nav button{flex:1;padding:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:500;border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:20px}
+form .full{grid-column:1/-1}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{padding:12px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:90px}
+.day.today{border:2px solid var(--accent)}
+.day h2{font-size:1rem;margin:0 0 8px}
+.slot{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;padding:8px;border-radius:8px;margin-bottom:6px;background:hsl(var(--h) var(--chip-s) var(--chip-l))}
+.slot b{display:block;font-weight:500;overflow-wrap:anywhere}
+.slot small{display:block;color:var(--muted)}
+.slot button{border:0;background:none;color:var(--ink);font-size:1.1rem;cursor:pointer;padding:0 4px}
+.empty{color:var(--muted);font-size:.9rem}
+.timer{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 16px;text-align:center}
+.time{font-size:clamp(3.5rem,18vw,6rem);font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.modes{display:flex;gap:8px;justify-content:center}
+.modes button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chk{width:20px;height:20px;padding:0;margin:2px 0 0;flex:none;accent-color:var(--accent);cursor:pointer}
+.slot>div{flex:1;min-width:0}
+.slot.done b{text-decoration:line-through;opacity:.6}
+.set{width:150px;text-align:left}
+a.btn{display:inline-block;text-decoration:none}
+.wk{display:flex;gap:8px;margin-bottom:12px}
+.wk .btn{flex:1;padding:10px 6px;font-weight:500}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1 data-i="title"></h1><p class="sub" data-i="sub"></p></div>
+<div class="lang" role="group" aria-label="Language / Bahasa">
+<button id="l-ms" aria-pressed="true">BM</button><button id="l-en" aria-pressed="false">EN</button>
+</div>
+</header>
+<div class="lang" id="spaces" hidden role="group" style="margin:0 0 12px;width:fit-content"><button id="m-me" aria-pressed="true" data-i="me"></button><button id="m-duo" aria-pressed="false" data-i="duo"></button></div>
+<p class="empty" id="dmsg" hidden style="margin:0 0 12px"></p>
+<div id="codebox" hidden style="margin:0 0 12px"><label for="code" data-i="codel"></label><div class="row" style="justify-content:flex-start;margin:0;flex-wrap:nowrap"><input id="code" maxlength="40" autocomplete="off" style="flex:1"><button type="button" class="btn" id="codeset" data-i="codeok"></button></div><button type="button" class="btn ghost" id="codegen" style="margin-top:8px" data-i="codegen"></button></div>
+<nav role="tablist">
+<button role="tab" id="t1" aria-selected="true" aria-controls="p1" data-i="tab1"></button>
+<button role="tab" id="t2" aria-selected="false" aria-controls="p2" data-i="tab2"></button>
+</nav>
+
+<section id="p1" role="tabpanel">
+<form id="f">
+<div class="full"><label for="sub" data-i="task"></label><input id="sub" required maxlength="40"></div>
+<div><label for="day" data-i="day"></label><select id="day"></select></div>
+<div><label for="cat" data-i="cat"></label><select id="cat"></select></div>
+<div class="full"><label for="dt" data-i="date"></label><input id="dt" type="date"></div>
+<div><label for="st" data-i="start"></label><input id="st" type="time"></div>
+<div><label for="en" data-i="end"></label><input id="en" type="time"></div>
+<div class="full"><button class="btn" type="submit" data-i="add"></button></div>
+<p id="err" class="full empty" style="margin:0" hidden></p>
+</form>
+<p class="sub" id="wl" style="margin:0 0 8px;text-align:center"></p>
+<div class="wk"><button type="button" class="btn ghost" id="wp" data-i="prev"></button><button type="button" class="btn ghost" id="wt" data-i="thiswk"></button><button type="button" class="btn ghost" id="wn" data-i="next"></button></div>
+<div class="week" id="week"></div>
+</section>
+
+<section id="p2" role="tabpanel" hidden>
+<div class="timer">
+<div class="modes">
+<button id="mf" aria-pressed="true"></button>
+<button id="mr" aria-pressed="false"></button>
+</div>
+<div class="row">
+<div class="set"><label for="mfm" data-i="fmin"></label><input id="mfm" type="number" inputmode="numeric" min="1" max="600" value="25"></div>
+<div class="set"><label for="mrm" data-i="rmin"></label><input id="mrm" type="number" inputmode="numeric" min="1" max="600" value="5"></div>
+</div>
+<div class="time" id="clock" role="timer" aria-live="off">25:00</div>
+<div class="row">
+<button class="btn" id="go"></button>
+<button class="btn ghost" id="rs" data-i="reset"></button>
+</div>
+<p class="sub" style="margin:16px 0 0"><span data-i="count"></span> <b id="cnt">0</b></p>
+<p class="empty" style="margin:20px 0 0" data-i="music"></p>
+<div class="row" style="margin-top:8px"><a class="btn ghost" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Spotify</a><a class="btn ghost" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Music</a><a class="btn ghost" href="https://music.apple.com/" target="_blank" rel="noopener noreferrer">Apple Music</a></div>
+</div>
+</section>
+</main>
+
+<script>
+const T={
+ms:{title:"Jadual Harian",sub:"Susun belajar, kerja dan kegiatan seharian anda, kemudian fokus dengan pemasa.",tab1:"Jadual",tab2:"Pemasa fokus",task:"Tugasan",ph:"cth. Latihan Matematik, senaman petang",day:"Hari",cat:"Kategori",start:"Mula (pilihan)",end:"Tamat (pilihan)",add:"Tambah ke jadual",none:"Tiada sesi.",today:"hari ini",err:"Masa tamat mesti selepas masa mula.",focus:"Fokus",rest:"Rehat",fmin:"Masa fokus (minit)",rmin:"Masa rehat (minit)",mark:"Tanda siap:",music:"Muzik semasa fokus",date:"Tarikh (pilihan)",me:"Peribadi",duo:"Berdua",duonote:"Mod Berdua: masukkan kod pasangan yang sama di kedua-dua telefon. Sesiapa yang tahu kod ini boleh melihat dan mengubah jadual.",codel:"Kod pasangan (kongsi hanya dengan pasangan anda)",codeok:"Guna",codegen:"Jana kod baharu",dberr:"Tak dapat simpan ke jadual bersama. Semak kebenaran anda.",prev:"‹ Minggu lepas",thiswk:"Minggu ini",next:"Minggu depan ›",go:"Mula",pause:"Jeda",reset:"Set semula",count:"Sesi fokus siap hari ini:",remove:"Buang",
+days:["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"],cats:{study:"Belajar",work:"Kerja",personal:"Peribadi",rest:"Rehat"}},
+en:{title:"Daily Schedule",sub:"Plan your study, work and daily activities, then focus with the timer.",tab1:"Schedule",tab2:"Focus timer",task:"Task",ph:"e.g. Maths practice, evening workout",day:"Day",cat:"Category",start:"Start (optional)",end:"End (optional)",add:"Add to schedule",none:"Nothing planned.",today:"today",err:"End time must be after start time.",focus:"Focus",rest:"Rest",fmin:"Focus time (minutes)",rmin:"Rest time (minutes)",mark:"Mark done:",music:"Music while you focus",date:"Date (optional)",me:"Personal",duo:"Together",duonote:"Together mode: enter the same pair code on both phones. Anyone who knows this code can see and change the schedule.",codel:"Pair code (share only with your partner)",codeok:"Use",codegen:"Generate new code",dberr:"Could not save to the shared schedule. Check your permission.",prev:"‹ Last week",thiswk:"This week",next:"Next week ›",go:"Start",pause:"Pause",reset:"Reset",count:"Focus sessions done today:",remove:"Remove",
+days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],cats:{study:"Study",work:"Work",personal:"Personal",rest:"Rest"}}
+};
+const HUE={study:210,work:30,personal:150,rest:280};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items=[],lang="ms",wk=0;
+try{items=JSON.parse(localStorage.getItem("jb-items")||"[]")}catch(e){items=[]}
+try{const l=localStorage.getItem("jb-lang");if(l==="en"||l==="ms")lang=l}catch(e){}
+const save=()=>{try{localStorage.setItem("jb-items",JSON.stringify(items))}catch(e){}};
+const today=new Date().getDay();
+let mode="f",left=1500,iv=null,endAt=0,done=0;
+const LEN={f:1500,r:300};
+
+let space="me",shared=[],db=null,unsub=null;
+const cur=()=>space==="duo"?shared:items;
+function dbErr(){const m=$("dmsg");m.hidden=false;m.textContent=T[lang].dberr}
+function addItem(o){
+  if(space==="duo"&&db){const id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);db.collection("tasks").doc(id).set({...o,x:false}).catch(dbErr)}
+  else{items.push({id:Date.now()+Math.random(),...o});save();render()}
+}
+function delItem(id){
+  if(space==="duo"&&db){db.collection("tasks").doc(id).delete().catch(dbErr)}
+  else{items=items.filter(x=>String(x.id)!==id);save();render()}
+}
+function setDone(id,v){
+  if(space==="duo"&&db){db.collection("tasks").doc(id).update({x:v}).catch(dbErr)}
+  else{const it=items.find(x=>String(x.id)===id);if(it){it.x=v;save();render()}}
+}
+function setSpace(m){
+  space=m;try{localStorage.setItem("jb-mode",m)}catch(e){}
+  $("m-me").setAttribute("aria-pressed",m==="me");$("m-duo").setAttribute("aria-pressed",m==="duo");
+  $("dmsg").hidden=m!=="duo";if(m==="duo")$("dmsg").textContent=T[lang].duonote;
+  if(m==="duo"&&db&&!unsub){unsub=db.collection("tasks").onSnapshot(s=>{shared=s.docs.map(d=>({id:d.id,...d.data()}));render()},dbErr)}
+  render();
+}
+function applyLang(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t[el.dataset.i]);
+  $("sub").placeholder=t.ph;
+  $("mf").textContent=t.focus;$("mr").textContent=t.rest;
+  $("go").textContent=iv?t.pause:t.go;
+  const d=$("day").value||today;
+  $("day").innerHTML=t.days.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+  $("day").value=d;
+  const c=$("cat").value||"study";
+  $("cat").innerHTML=Object.keys(t.cats).map(k=>`<option value="${k}">${t.cats[k]}</option>`).join("");
+  $("cat").value=c;
+  $("l-ms").setAttribute("aria-pressed",lang==="ms");$("l-en").setAttribute("aria-pressed",lang==="en");
+  render();draw();if(space==="duo")$("dmsg").textContent=T[lang].duonote;
+}
+function render(){
+  const t=T[lang];
+  const sun=new Date();sun.setHours(0,0,0,0);sun.setDate(sun.getDate()-sun.getDay()+7*wk);const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const nowY=ymd(new Date());const sat=new Date(sun);sat.setDate(sat.getDate()+6);$("wl").textContent=sun.getDate()+"/"+(sun.getMonth()+1)+" – "+sat.getDate()+"/"+(sat.getMonth()+1)+"/"+sat.getFullYear();
+  $("week").innerHTML=t.days.map((n,i)=>{const dd=new Date(sun);dd.setDate(sun.getDate()+i);const dy=ymd(dd),isT=dy===nowY;
+    const list=cur().filter(x=>x.dt?x.dt===dy:x.d===i).sort((a,b)=>(a.s||"99:99").localeCompare(b.s||"99:99"));
+    const body=list.length?list.map(x=>{const c=x.c||"personal";return `<div class="slot${x.x?" done":""}" style="--h:${HUE[c]}"><input type="checkbox" class="chk" data-chk="${x.id}"${x.x?" checked":""} aria-label="${t.mark} ${esc(x.n)}"><div><b>${esc(x.n)}</b><small>${t.cats[c]}</small>${x.s?`<small>${x.s}${x.e?"–"+x.e:""}</small>`:""}</div><button aria-label="${t.remove} ${esc(x.n)}" data-id="${x.id}">×</button></div>`}).join(""):`<p class="empty">${t.none}</p>`;
+    return `<div class="day ${isT?"today":""}"><h2>${n} ${dd.getDate()}/${dd.getMonth()+1}${isT?" ("+t.today+")":""}</h2>${body}</div>`;
+  }).join("");
+}
+$("wp").addEventListener("click",()=>{wk--;render()});
+$("wn").addEventListener("click",()=>{wk++;render()});
+$("wt").addEventListener("click",()=>{wk=0;render()});
+$("dt").addEventListener("change",()=>{const v=$("dt").value;if(v)$("day").value=new Date(v+"T00:00:00").getDay()});
+$("day").addEventListener("change",()=>{$("dt").value=""});
+$("l-ms").addEventListener("click",()=>{lang="ms";try{localStorage.setItem("jb-lang","ms")}catch(e){}applyLang()});
+$("l-en").addEventListener("click",()=>{lang="en";try{localStorage.setItem("jb-lang","en")}catch(e){}applyLang()});
+
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  let s=$("st").value,en=$("en").value;const n=$("sub").value.trim(),err=$("err");if(!s&&en){s=en;en=""}
+  if(!n)return;
+  if(en&&en<=s){err.hidden=false;err.textContent=T[lang].err;return}
+  err.hidden=true;
+  const dt=$("dt").value;if(dt){const a=new Date(dt+"T00:00:00");a.setDate(a.getDate()-a.getDay());const b=new Date();b.setHours(0,0,0,0);b.setDate(b.getDate()-b.getDay());wk=Math.round((a-b)/604800000)}
+  addItem({n,d:dt?new Date(dt+"T00:00:00").getDay():+$("day").value,dt:dt||null,c:$("cat").value,s,e:en});
+  save();render();$("sub").value="";$("dt").value="";$("st").value="";$("en").value="";
+});
+$("week").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-id]");if(!b)return;
+  delItem(b.dataset.id);
+});
+
+$("week").addEventListener("change",e=>{const c=e.target.closest("input[data-chk]");if(!c)return;setDone(c.dataset.chk,c.checked);});
+
+[["t1","p1"],["t2","p2"]].forEach(([t,p])=>$(t).addEventListener("click",()=>{
+  [["t1","p1"],["t2","p2"]].forEach(([a,b])=>{$(a).setAttribute("aria-selected",a===t);$(b).hidden=b!==p});
+}));
+
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const draw=()=>{$("clock").textContent=fmt(left);document.title=iv?fmt(left)+" – "+T[lang].title:T[lang].title};
+function stop(){clearInterval(iv);iv=null;$("go").textContent=T[lang].go}
+function setMode(m){stop();mode=m;left=LEN[m];$("mf").setAttribute("aria-pressed",m==="f");$("mr").setAttribute("aria-pressed",m==="r");draw()}
+let ac=null;
+function beep(){try{if(!ac)return;[0,0.35,0.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+d;o.frequency.value=880;g.gain.setValueAtTime(0.2,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.3);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+0.3)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function tick(){
+  left=Math.max(0,Math.round((endAt-Date.now())/1000));draw();
+  if(left===0){beep();if(mode==="f"){done++;$("cnt").textContent=done}setMode(mode==="f"?"r":"f")}
+}
+$("go").addEventListener("click",()=>{
+  if(iv){stop();draw();return}
+  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(ac&&ac.state==="suspended")ac.resume();
+  endAt=Date.now()+left*1000;iv=setInterval(tick,500);$("go").textContent=T[lang].pause;
+});
+function readLen(){LEN.f=Math.min(600,Math.max(1,Math.round(+$("mfm").value)||25))*60;LEN.r=Math.min(600,Math.max(1,Math.round(+$("mrm").value)||5))*60;if(!iv){left=LEN[mode];draw()}}
+$("mfm").addEventListener("input",readLen);$("mrm").addEventListener("input",readLen);
+$("rs").addEventListener("click",()=>setMode(mode));
+$("mf").addEventListener("click",()=>setMode("f"));
+$("mr").addEventListener("click",()=>setMode("r"));
+$("m-me").addEventListener("click",()=>setSpace("me"));
+$("m-duo").addEventListener("click",()=>setSpace("duo"));
+$("day").value=today;
+let code="";try{code=localStorage.getItem("jb-code")||""}catch(e){}
+let pollCb=null,pollErr=null,pollIv=null;
+const url=id=>"/api/r/"+encodeURIComponent(code)+(id?"?id="+encodeURIComponent(id):"");
+const call=(m,id,b)=>{if(!code){$("codebox").hidden=false;return Promise.reject()}return fetch(url(id),{method:m,body:b?JSON.stringify(b):undefined}).then(r=>{if(!r.ok)throw 0;poll()})};
+function poll(){if(!pollCb||!code||document.hidden)return;fetch(url()).then(r=>r.ok?r.json():Promise.reject()).then(a=>pollCb({docs:a.map(o=>({id:o.id,data:()=>{const{id,...r}=o;return r}}))})).catch(()=>pollErr&&pollErr())}
+db={collection:()=>({doc:id=>({set:o=>call("PUT",id,o),delete:()=>call("DELETE",id),update:p=>call("PATCH",id,p)}),onSnapshot:(cb,err)=>{pollCb=cb;pollErr=err;poll();pollIv=setInterval(poll,4000);return()=>clearInterval(pollIv)}})};
+try{const mm=location.hash.match(/^#kod=([\w-]{8,64})$/);if(mm){code=mm[1];localStorage.setItem("jb-code",code);localStorage.setItem("jb-mode","duo");history.replaceState(null,"",location.pathname)}}catch(e){}
+$("code").value=code;
+$("codegen").addEventListener("click",()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);$("code").value=[...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,16)});
+$("codeset").addEventListener("click",()=>{const v=$("code").value.trim();if(!/^[\w-]{8,64}$/.test(v)){$("dmsg").hidden=false;$("dmsg").textContent=T[lang].dberr;return}code=v;try{localStorage.setItem("jb-code",v)}catch(e){}$("dmsg").textContent=T[lang].duonote;poll()});
+["m-me","m-duo"].forEach(i=>$(i).addEventListener("click",()=>{$("codebox").hidden=space!=="duo"}));
+$("spaces").hidden=false;let m0="me";try{if(localStorage.getItem("jb-mode")==="duo")m0="duo"}catch(e){}setSpace(m0);$("codebox").hidden=space!=="duo";
+applyLang();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
