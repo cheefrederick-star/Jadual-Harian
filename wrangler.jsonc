@@ -3,6 +3,13 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./", "binding": "ASSETS" },
-  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "durable_objects": { "bindings": [
+    { "name": "ROOM", "class_name": "Room" },
+    { "name": "INBOX", "class_name": "Inbox" },
+    { "name": "KEYS", "class_name": "Keys" }
+  ] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Inbox", "Keys"] }
+  ]
 }
