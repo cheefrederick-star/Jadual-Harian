@@ -1,4 +1,4 @@
-const KEYS = ["n", "d", "dt", "c", "s", "e", "x", "z"];
+const KEYS = ["n", "d", "dt", "c", "s", "e", "x", "z", "r"];
 const clean = (b) => { const o = {}; for (const k of KEYS) if (k in b) o[k] = b[k]; return o; };
 const enc = (s) => new TextEncoder().encode(s);
 const b64 = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -7,17 +7,17 @@ const TXT = { ms: "Pasangan tambah: ", en: "Partner added: " };
 
 // Next time (ms, UTC) a task should notify; z = creator's getTimezoneOffset()
 export function nextTs(t, now) {
-  const [hh, mm] = String(t.s).split(":").map(Number), z = t.z || 0, last = t.f || 0;
+  const [hh, mm] = String(t.s || "08:00").split(":").map(Number), z = t.z || 0, last = t.f || 0, lead = (t.r || 0) * 60000;
   if (t.dt) {
     const [y, m, d] = t.dt.split("-").map(Number);
-    const ts = Date.UTC(y, m - 1, d, hh, mm) + z * 60000;
+    const ts = Date.UTC(y, m - 1, d, hh, mm) + z * 60000 - lead;
     return ts > last && ts > now - 300000 ? ts : null;
   }
   const base = now - z * 60000;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     const L = new Date(base + i * 864e5);
     if (L.getUTCDay() !== t.d) continue;
-    const ts = Date.UTC(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate(), hh, mm) + z * 60000;
+    const ts = Date.UTC(L.getUTCFullYear(), L.getUTCMonth(), L.getUTCDate(), hh, mm) + z * 60000 - lead;
     if (ts > last && ts > now - 300000) return ts;
   }
   return null;
@@ -71,7 +71,7 @@ export class Room {
   async schedule() {
     const now = Date.now(); let nx = Infinity;
     for (const [, t] of await this.s.list({ prefix: "t:" })) {
-      if (t.x || !t.s) continue;
+      if (t.x) continue;
       const ts = nextTs(t, now); if (ts && ts < nx) nx = ts;
     }
     if (nx < Infinity) await this.s.setAlarm(nx); else await this.s.deleteAlarm();
@@ -79,11 +79,11 @@ export class Room {
   async alarm() {
     const now = Date.now(), fire = [];
     for (const [k, t] of await this.s.list({ prefix: "t:" })) {
-      if (t.x || !t.s) continue;
+      if (t.x) continue;
       const ts = nextTs(t, now);
       if (ts && ts <= now) { fire.push(t); await this.s.put(k, { ...t, f: ts }); }
     }
-    if (fire.length) await this.notify(() => fire.map((t) => t.n + " (" + t.s + ")"), null);
+    if (fire.length) await this.notify(() => fire.map((t) => t.n + (t.s ? " (" + t.s + ")" : "")), null);
     await this.schedule();
   }
   async notify(texts, except) {
@@ -106,6 +106,12 @@ export class Room {
       if (!(await this.s.get("u:" + sid)) && (await this.s.list({ prefix: "u:", limit: 21 })).size > 20) return new Response("full", { status: 429 });
       await this.s.put("u:" + sid, { endpoint: ep, lang: b.lang === "en" ? "en" : "ms" });
       return Response.json({ subId: sid });
+    }
+    if (u.pathname.startsWith("/api/test/")) {
+      const sid = req.headers.get("x-sub"), rec = sid && (await this.s.get("u:" + sid));
+      if (!rec) return Response.json({ error: "not registered" });
+      await this.env.INBOX.get(this.env.INBOX.idFromName(sid)).fetch("https://i/add", { method: "POST", body: JSON.stringify([{ title: "Jadual Harian", body: "Ujian notifikasi OK" }]) });
+      try { return Response.json({ status: (await ping(this.env, rec.endpoint)).status }); } catch (e) { return Response.json({ error: String(e) }); }
     }
     if (req.method === "GET") {
       const m = await this.s.list({ prefix: "t:" });
@@ -135,7 +141,7 @@ export class Room {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname;
-    const m = p.match(/^\/api\/(r|sub)\/(.+)$/);
+    const m = p.match(/^\/api\/(r|sub|test)\/(.+)$/);
     if (m) {
       const code = decodeURIComponent(m[2]);
       if (!/^[\w-]{8,64}$/.test(code)) return new Response("bad code", { status: 400 });

@@ -67,6 +67,7 @@ a.btn{display:inline-block;text-decoration:none}
 <div class="lang" id="spaces" hidden role="group" style="margin:0 0 12px;width:fit-content"><button id="m-me" aria-pressed="true" data-i="me"></button><button id="m-duo" aria-pressed="false" data-i="duo"></button></div>
 <p class="empty" id="dmsg" hidden style="margin:0 0 12px"></p>
 <button type="button" class="btn ghost" id="notifbtn" hidden style="margin:0 0 12px" data-i="notif"></button>
+<button type="button" class="btn ghost" id="testbtn" hidden style="margin:0 0 12px" data-i="testn"></button>
 <div id="codebox" hidden style="margin:0 0 12px"><label for="code" data-i="codel"></label><div class="row" style="justify-content:flex-start;margin:0;flex-wrap:nowrap"><input id="code" maxlength="40" autocomplete="off" style="flex:1"><button type="button" class="btn" id="codeset" data-i="codeok"></button></div><button type="button" class="btn ghost" id="codegen" style="margin-top:8px" data-i="codegen"></button> <button type="button" class="btn ghost" id="codeshare" style="margin-top:8px" data-i="share"></button></div>
 <nav role="tablist">
 <button role="tab" id="t1" aria-selected="true" aria-controls="p1" data-i="tab1"></button>
@@ -81,7 +82,8 @@ a.btn{display:inline-block;text-decoration:none}
 <div class="full"><label for="dt" data-i="date"></label><input id="dt" type="date"></div>
 <div><label for="st" data-i="start"></label><input id="st" type="time"></div>
 <div><label for="en" data-i="end"></label><input id="en" type="time"></div>
-<div class="full"><button class="btn" type="submit" data-i="add"></button></div>
+<div class="full"><label for="rm" data-i="remind"></label><select id="rm"><option value="0" data-i="r0"></option><option value="10" data-i="r10"></option><option value="30" data-i="r30"></option><option value="60" data-i="r60"></option></select></div>
+<div class="full"><button class="btn" type="submit" id="subm" data-i="add"></button> <button type="button" class="btn ghost" id="cancel" hidden data-i="cancel"></button></div>
 <p id="err" class="full empty" style="margin:0" hidden></p>
 </form>
 <p class="sub" id="wl" style="margin:0 0 8px;text-align:center"></p>
@@ -113,9 +115,9 @@ a.btn{display:inline-block;text-decoration:none}
 
 <script>
 const T={
-ms:{title:"Jadual Harian",sub:"Susun belajar, kerja dan kegiatan seharian anda, kemudian fokus dengan pemasa.",tab1:"Jadual",tab2:"Pemasa fokus",task:"Tugasan",ph:"cth. Latihan Matematik, senaman petang",day:"Hari",cat:"Kategori",start:"Mula (pilihan)",end:"Tamat (pilihan)",add:"Tambah ke jadual",none:"Tiada sesi.",today:"hari ini",err:"Masa tamat mesti selepas masa mula.",focus:"Fokus",rest:"Rehat",fmin:"Masa fokus (minit)",rmin:"Masa rehat (minit)",mark:"Tanda siap:",music:"Muzik semasa fokus",date:"Tarikh (pilihan)",me:"Peribadi",duo:"Berdua",duonote:"Mod Berdua: masukkan kod pasangan yang sama di kedua-dua telefon. Sesiapa yang tahu kod ini boleh melihat dan mengubah jadual.",codel:"Kod pasangan (kongsi hanya dengan pasangan anda)",codeok:"Guna",codegen:"Jana kod baharu",share:"Kongsi pautan pasangan",notif:"Hidupkan notifikasi",notifon:"Notifikasi dihidupkan",nopush:"Telefon ini tak menyokong notifikasi.",denied:"Kebenaran notifikasi ditolak. Hidupkan dalam tetapan pelayar.",sharetxt:"Sertai jadual Berdua kita:",copied:"Pautan disalin. Hantar kepada pasangan anda sahaja.",nocode:"Jana atau masukkan kod dahulu.",dberr:"Tak dapat simpan ke jadual bersama. Semak kebenaran anda.",prev:"‹ Minggu lepas",thiswk:"Minggu ini",next:"Minggu depan ›",go:"Mula",pause:"Jeda",reset:"Set semula",count:"Sesi fokus siap hari ini:",remove:"Buang",
+ms:{title:"Jadual Harian",sub:"Susun belajar, kerja dan kegiatan seharian anda, kemudian fokus dengan pemasa.",tab1:"Jadual",tab2:"Pemasa fokus",task:"Tugasan",ph:"cth. Latihan Matematik, senaman petang",day:"Hari",cat:"Kategori",start:"Mula (pilihan)",end:"Tamat (pilihan)",add:"Tambah ke jadual",none:"Tiada sesi.",today:"hari ini",err:"Masa tamat mesti selepas masa mula.",focus:"Fokus",rest:"Rehat",fmin:"Masa fokus (minit)",rmin:"Masa rehat (minit)",mark:"Tanda siap:",music:"Muzik semasa fokus",date:"Tarikh (pilihan)",me:"Peribadi",duo:"Berdua",duonote:"Mod Berdua: masukkan kod pasangan yang sama di kedua-dua telefon. Sesiapa yang tahu kod ini boleh melihat dan mengubah jadual.",codel:"Kod pasangan (kongsi hanya dengan pasangan anda)",codeok:"Guna",codegen:"Jana kod baharu",share:"Kongsi pautan pasangan",edit:"Ubah",save:"Simpan perubahan",cancel:"Batal",remind:"Ingatkan (tanpa waktu mula: jam 8 pagi)",r0:"Pada waktu mula",r10:"10 minit sebelum",r30:"30 minit sebelum",r60:"1 jam sebelum",testn:"Uji notifikasi",testok:"Pelayan push menjawab: ",testbad:"Ujian gagal. Tekan Hidupkan notifikasi semula.",notif:"Hidupkan notifikasi",notifon:"Notifikasi dihidupkan",nopush:"Telefon ini tak menyokong notifikasi.",denied:"Kebenaran notifikasi ditolak. Hidupkan dalam tetapan pelayar.",sharetxt:"Sertai jadual Berdua kita:",copied:"Pautan disalin. Hantar kepada pasangan anda sahaja.",nocode:"Jana atau masukkan kod dahulu.",dberr:"Tak dapat simpan ke jadual bersama. Semak kebenaran anda.",prev:"‹ Minggu lepas",thiswk:"Minggu ini",next:"Minggu depan ›",go:"Mula",pause:"Jeda",reset:"Set semula",count:"Sesi fokus siap hari ini:",remove:"Buang",
 days:["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"],cats:{study:"Belajar",work:"Kerja",personal:"Peribadi",rest:"Rehat",sport:"Sukan/Senaman"}},
-en:{title:"Daily Schedule",sub:"Plan your study, work and daily activities, then focus with the timer.",tab1:"Schedule",tab2:"Focus timer",task:"Task",ph:"e.g. Maths practice, evening workout",day:"Day",cat:"Category",start:"Start (optional)",end:"End (optional)",add:"Add to schedule",none:"Nothing planned.",today:"today",err:"End time must be after start time.",focus:"Focus",rest:"Rest",fmin:"Focus time (minutes)",rmin:"Rest time (minutes)",mark:"Mark done:",music:"Music while you focus",date:"Date (optional)",me:"Personal",duo:"Together",duonote:"Together mode: enter the same pair code on both phones. Anyone who knows this code can see and change the schedule.",codel:"Pair code (share only with your partner)",codeok:"Use",codegen:"Generate new code",share:"Share pair link",notif:"Turn on notifications",notifon:"Notifications on",nopush:"This phone does not support notifications.",denied:"Notification permission denied. Turn it on in browser settings.",sharetxt:"Join our shared schedule:",copied:"Link copied. Send it to your partner only.",nocode:"Generate or enter a code first.",dberr:"Could not save to the shared schedule. Check your permission.",prev:"‹ Last week",thiswk:"This week",next:"Next week ›",go:"Start",pause:"Pause",reset:"Reset",count:"Focus sessions done today:",remove:"Remove",
+en:{title:"Daily Schedule",sub:"Plan your study, work and daily activities, then focus with the timer.",tab1:"Schedule",tab2:"Focus timer",task:"Task",ph:"e.g. Maths practice, evening workout",day:"Day",cat:"Category",start:"Start (optional)",end:"End (optional)",add:"Add to schedule",none:"Nothing planned.",today:"today",err:"End time must be after start time.",focus:"Focus",rest:"Rest",fmin:"Focus time (minutes)",rmin:"Rest time (minutes)",mark:"Mark done:",music:"Music while you focus",date:"Date (optional)",me:"Personal",duo:"Together",duonote:"Together mode: enter the same pair code on both phones. Anyone who knows this code can see and change the schedule.",codel:"Pair code (share only with your partner)",codeok:"Use",codegen:"Generate new code",share:"Share pair link",edit:"Edit",save:"Save changes",cancel:"Cancel",remind:"Remind me (no start time: 8 am)",r0:"At start time",r10:"10 minutes before",r30:"30 minutes before",r60:"1 hour before",testn:"Test notification",testok:"Push service replied: ",testbad:"Test failed. Tap Turn on notifications again.",notif:"Turn on notifications",notifon:"Notifications on",nopush:"This phone does not support notifications.",denied:"Notification permission denied. Turn it on in browser settings.",sharetxt:"Join our shared schedule:",copied:"Link copied. Send it to your partner only.",nocode:"Generate or enter a code first.",dberr:"Could not save to the shared schedule. Check your permission.",prev:"‹ Last week",thiswk:"This week",next:"Next week ›",go:"Start",pause:"Pause",reset:"Reset",count:"Focus sessions done today:",remove:"Remove",
 days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],cats:{study:"Study",work:"Work",personal:"Personal",rest:"Rest",sport:"Sport/Exercise"}}
 };
 const HUE={study:210,work:30,personal:150,rest:280,sport:350};
@@ -136,6 +138,14 @@ function addItem(o){o.z=new Date().getTimezoneOffset();
   if(space==="duo"&&db){const id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);db.collection("tasks").doc(id).set({...o,x:false}).catch(dbErr)}
   else{const it={id:Date.now()+Math.random(),...o};items.push(it);save();render();mir("PUT",it.id,it)}
 }
+let editId=null;
+function saveItem(id,o){o.z=new Date().getTimezoneOffset();
+  if(space==="duo"&&db){const old=shared.find(x=>String(x.id)===id);db.collection("tasks").doc(id).set({...o,x:!!(old&&old.x)}).catch(dbErr)}
+  else{const it=items.find(x=>String(x.id)===id);if(it){const kx=it.x;Object.assign(it,o,{x:kx});save();render();mir("PUT",id,it)}}}
+function startEdit(id){const x=cur().find(i=>String(i.id)===id);if(!x)return;editId=id;
+  $("sub").value=x.n;$("day").value=x.d;$("cat").value=x.c||"personal";$("dt").value=x.dt||"";$("st").value=x.s||"";$("en").value=x.e||"";$("rm").value=String(x.r||0);
+  $("subm").textContent=T[lang].save;$("cancel").hidden=false;$("sub").scrollIntoView({behavior:"smooth",block:"center"});$("sub").focus()}
+function endEdit(){editId=null;$("cancel").hidden=true;$("subm").textContent=T[lang].add;$("sub").value="";$("dt").value="";$("st").value="";$("en").value="";$("rm").value="0"}
 function delItem(id){
   if(space==="duo"&&db){db.collection("tasks").doc(id).delete().catch(dbErr)}
   else{items=items.filter(x=>String(x.id)!==id);save();render();mir("DELETE",id)}
@@ -172,7 +182,7 @@ function render(){
   const sun=new Date();sun.setHours(0,0,0,0);sun.setDate(sun.getDate()-((sun.getDay()+6)%7)+7*wk);const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const nowY=ymd(new Date());const sat=new Date(sun);sat.setDate(sat.getDate()+6);$("wl").textContent=sun.getDate()+"/"+(sun.getMonth()+1)+" – "+sat.getDate()+"/"+(sat.getMonth()+1)+"/"+sat.getFullYear();
   $("week").innerHTML=[1,2,3,4,5,6,0].map((i,p)=>{const n=t.days[i];const dd=new Date(sun);dd.setDate(sun.getDate()+p);const dy=ymd(dd),isT=dy===nowY;
     const list=cur().filter(x=>x.dt?x.dt===dy:x.d===i).sort((a,b)=>(a.s||"99:99").localeCompare(b.s||"99:99"));
-    const body=list.length?list.map(x=>{const c=x.c||"personal";return `<div class="slot${x.x?" done":""}" style="--h:${HUE[c]}"><input type="checkbox" class="chk" data-chk="${x.id}"${x.x?" checked":""} aria-label="${t.mark} ${esc(x.n)}"><div><b>${esc(x.n)}</b><small>${t.cats[c]}</small>${x.s?`<small>${x.s}${x.e?"–"+x.e:""}</small>`:""}</div><button aria-label="${t.remove} ${esc(x.n)}" data-id="${x.id}">×</button></div>`}).join(""):`<p class="empty">${t.none}</p>`;
+    const body=list.length?list.map(x=>{const c=x.c||"personal";return `<div class="slot${x.x?" done":""}" style="--h:${HUE[c]}"><input type="checkbox" class="chk" data-chk="${x.id}"${x.x?" checked":""} aria-label="${t.mark} ${esc(x.n)}"><div><b>${esc(x.n)}</b><small>${t.cats[c]}</small>${x.s?`<small>${x.s}${x.e?"–"+x.e:""}</small>`:""}</div><button aria-label="${t.edit} ${esc(x.n)}" data-edit="${x.id}">✎</button><button aria-label="${t.remove} ${esc(x.n)}" data-id="${x.id}">×</button></div>`}).join(""):`<p class="empty">${t.none}</p>`;
     return `<div class="day ${isT?"today":""}"><h2>${n} ${dd.getDate()}/${dd.getMonth()+1}${isT?" ("+t.today+")":""}</h2>${body}</div>`;
   }).join("");
 }
@@ -191,10 +201,12 @@ $("f").addEventListener("submit",e=>{
   if(en&&en<=s){err.hidden=false;err.textContent=T[lang].err;return}
   err.hidden=true;
   const dt=$("dt").value;if(dt){const a=new Date(dt+"T00:00:00");a.setDate(a.getDate()-((a.getDay()+6)%7));const b=new Date();b.setHours(0,0,0,0);b.setDate(b.getDate()-((b.getDay()+6)%7));wk=Math.round((a-b)/604800000)}
-  addItem({n,d:dt?new Date(dt+"T00:00:00").getDay():+$("day").value,dt:dt||null,c:$("cat").value,s,e:en});
+  const o={n,d:dt?new Date(dt+"T00:00:00").getDay():+$("day").value,dt:dt||null,c:$("cat").value,s,e:en,r:+$("rm").value||0};
+  if(editId){saveItem(editId,o);endEdit();return}
+  addItem(o);
   save();render();$("sub").value="";$("dt").value="";$("st").value="";$("en").value="";
 });
-$("week").addEventListener("click",e=>{
+$("week").addEventListener("click",e=>{const eb=e.target.closest("button[data-edit]");if(eb){startEdit(eb.dataset.edit);return}
   const b=e.target.closest("button[data-id]");if(!b)return;
   delItem(b.dataset.id);
 });
@@ -246,13 +258,13 @@ const notifOn=()=>{try{return localStorage.getItem("jb-notif")==="1"&&Notificati
 const subId=()=>{try{return localStorage.getItem("jb-sid")||""}catch(e){return ""}};
 const pcode=()=>{let c="";try{c=localStorage.getItem("jb-pcode")||"";if(!c){const a=new Uint8Array(12);crypto.getRandomValues(a);c="p"+[...a].map(x=>x.toString(36).padStart(2,"0")).join("");localStorage.setItem("jb-pcode",c)}}catch(e){}return c};
 function mir(m,id,b){if(!notifOn())return;const sid="p"+String(id).replace(/\D/g,"");
-  const body=m==="DELETE"?undefined:JSON.stringify(m==="PUT"?{n:b.n,d:b.d,dt:b.dt,c:b.c,s:b.s,e:b.e,x:b.x,z:b.z}:b);
+  const body=m==="DELETE"?undefined:JSON.stringify(m==="PUT"?{n:b.n,d:b.d,dt:b.dt,c:b.c,s:b.s,e:b.e,x:b.x,z:b.z,r:b.r}:b);
   fetch("/api/r/"+pcode()+"?id="+sid,{method:m,headers:{"x-sub":subId()},body}).catch(()=>{})}
-function refreshNotif(){$("notifbtn").textContent=notifOn()?T[lang].notifon:T[lang].notif}
+function refreshNotif(){$("notifbtn").textContent=notifOn()?T[lang].notifon:T[lang].notif;$("testbtn").hidden=!notifOn()}
 async function regAll(sub){
   const body=JSON.stringify({sub:sub.toJSON(),lang});const rooms=[pcode()];if(code)rooms.push(code);
   for(const r of rooms){const x=await(await fetch("/api/sub/"+encodeURIComponent(r),{method:"POST",body})).json();try{localStorage.setItem("jb-sid",x.subId)}catch(e){}}
-  for(const it of items)if(it.s&&!it.x)mir("PUT",it.id,{...it,z:it.z??new Date().getTimezoneOffset()});
+  for(const it of items)if(!it.x)mir("PUT",it.id,{...it,z:it.z??new Date().getTimezoneOffset()});
 }
 async function enableNotif(){
   if(!("serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window)){msg(T[lang].nopush);return}
@@ -264,6 +276,8 @@ async function enableNotif(){
   await regAll(sub);refreshNotif();msg(T[lang].notifon);
 }
 $("notifbtn").hidden=false;refreshNotif();
+$("cancel").addEventListener("click",endEdit);
+$("testbtn").addEventListener("click",async()=>{try{const r=await fetch("/api/test/"+encodeURIComponent(pcode()),{method:"POST",headers:{"x-sub":subId()}});const x=await r.json();msg(x.error?T[lang].testbad:T[lang].testok+x.status)}catch(e){msg(T[lang].testbad)}});
 $("notifbtn").addEventListener("click",()=>{if(notifOn())msg(T[lang].notifon);else enableNotif().catch(()=>msg(T[lang].nopush))});
 if(notifOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&regAll(s)).catch(()=>{});
 $("spaces").hidden=false;let m0="me";try{if(localStorage.getItem("jb-mode")==="duo")m0="duo"}catch(e){}setSpace(m0);$("codebox").hidden=space!=="duo";
