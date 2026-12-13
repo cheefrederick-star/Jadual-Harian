@@ -1,7 +1,7 @@
-const C="jadual-v4";
+const C="jadual-v5";
 const A=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=="cfg").map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=="GET"||u.origin!==location.origin||u.pathname.startsWith("/api/"))return;
@@ -17,3 +17,10 @@ self.addEventListener("push",e=>{e.waitUntil((async()=>{
 })())});
 self.addEventListener("notificationclick",e=>{e.notification.close();
   e.waitUntil(clients.matchAll({type:"window"}).then(cs=>cs.length?cs[0].focus():clients.openWindow("/")))});
+self.addEventListener("pushsubscriptionchange",e=>{e.waitUntil((async()=>{
+  const m=await (await caches.open("cfg")).match("/cfg");if(!m)return;
+  const{rooms,lang}=await m.json();const{pub}=await(await fetch("/api/vapid")).json();
+  const raw=atob(pub.replace(/-/g,"+").replace(/_/g,"/"));
+  const sub=await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
+  for(const r of rooms)await fetch("/api/sub/"+encodeURIComponent(r),{method:"POST",body:JSON.stringify({sub:sub.toJSON(),lang})});
+})())});

@@ -39,6 +39,15 @@ async function ping(env, endpoint) {
   return fetch(endpoint, { method: "POST", body: "", headers: { TTL: "3600", Urgency: "high", Authorization: `vapid t=${h}.${p}.${sig}, k=${v.pub}` } });
 }
 
+async function sendPing(env, endpoint) {
+  let r = null;
+  for (let i = 0; i < 3; i++) {
+    try { r = await ping(env, endpoint); if (r.status < 500 && r.status !== 429) return r; } catch (e) { r = null; }
+    await new Promise((res) => setTimeout(res, 600 * (i + 1)));
+  }
+  return r;
+}
+
 export class Keys {
   constructor(state) { this.s = state.storage; }
   async fetch() {
@@ -83,16 +92,26 @@ export class Room {
       const ts = nextTs(t, now);
       if (ts && ts <= now) { fire.push(t); await this.s.put(k, { ...t, f: ts }); }
     }
-    if (fire.length) await this.notify(() => fire.map((t) => t.n + (t.s ? " (" + t.s + ")" : "")), null);
+    if (fire.length) await this.notify(() => fire.map((t) => t.n + (t.s ? " (" + t.s + ")" : "")), null, "rem");
     await this.schedule();
   }
-  async notify(texts, except) {
+  async log(kind, status) {
+    const l = (await this.s.get("lg")) || [];
+    l.push({ t: Date.now(), k: kind, s: status });
+    await this.s.put("lg", l.slice(-10));
+  }
+  async notify(texts, except, kind) {
     for (const [k, u] of await this.s.list({ prefix: "u:" })) {
       const id = k.slice(2); if (id === except) continue;
-      const items = texts(u.lang || "ms").map((body) => ({ title: "Jadual Harian", body }));
-      await this.env.INBOX.get(this.env.INBOX.idFromName(id)).fetch("https://i/add", { method: "POST", body: JSON.stringify(items) });
-      const r = await ping(this.env, u.endpoint).catch(() => null);
-      if (r && (r.status === 404 || r.status === 410)) await this.s.delete(k);
+      let status = 0;
+      try {
+        const items = texts(u.lang || "ms").map((body) => ({ title: "Jadual Harian", body }));
+        await this.env.INBOX.get(this.env.INBOX.idFromName(id)).fetch("https://i/add", { method: "POST", body: JSON.stringify(items) });
+        const r = await sendPing(this.env, u.endpoint);
+        status = r ? r.status : 0;
+        if (status === 404 || status === 410) await this.s.delete(k);
+      } catch (e) { status = -1; }
+      await this.log(kind, status);
     }
   }
   async fetch(req) {
@@ -111,7 +130,9 @@ export class Room {
       const sid = req.headers.get("x-sub"), rec = sid && (await this.s.get("u:" + sid));
       if (!rec) return Response.json({ error: "not registered" });
       await this.env.INBOX.get(this.env.INBOX.idFromName(sid)).fetch("https://i/add", { method: "POST", body: JSON.stringify([{ title: "Jadual Harian", body: "Ujian notifikasi OK" }]) });
-      try { return Response.json({ status: (await ping(this.env, rec.endpoint)).status }); } catch (e) { return Response.json({ error: String(e) }); }
+      const r = await sendPing(this.env, rec.endpoint), status = r ? r.status : 0;
+      await this.log("test", status);
+      return Response.json({ status, log: ((await this.s.get("lg")) || []).slice(-5) });
     }
     if (req.method === "GET") {
       const m = await this.s.list({ prefix: "t:" });
@@ -125,11 +146,13 @@ export class Room {
     let b; try { b = JSON.parse(txt); } catch { return new Response("bad json", { status: 400 }); }
     if (typeof b !== "object" || !b) return new Response("bad json", { status: 400 });
     if (req.method === "PUT") {
-      const isNew = !(await this.s.get(k));
+      const old = await this.s.get(k), isNew = !old;
       if (isNew && (await this.s.list({ prefix: "t:", limit: 501 })).size > 500) return new Response("full", { status: 429 });
-      await this.s.put(k, clean(b));
+      const rec = clean(b);
+      if (old && old.f && ["s", "dt", "d", "r", "z"].every((f) => (old[f] ?? null) === (rec[f] ?? null))) rec.f = old.f;
+      await this.s.put(k, rec);
       await this.schedule();
-      if (isNew && typeof b.n === "string") await this.notify((l) => [TXT[l] + b.n.slice(0, 60)], req.headers.get("x-sub"));
+      if (isNew && typeof b.n === "string") await this.notify((l) => [TXT[l] + b.n.slice(0, 60)], req.headers.get("x-sub"), "add");
     } else if (req.method === "PATCH") {
       const o = await this.s.get(k);
       if (o) { await this.s.put(k, { ...o, ...clean(b) }); await this.schedule(); }
